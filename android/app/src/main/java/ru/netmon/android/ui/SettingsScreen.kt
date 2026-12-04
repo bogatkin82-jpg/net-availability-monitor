@@ -6,6 +6,8 @@ import android.os.Build
 import android.widget.Toast
 
 import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
 
 import androidx.compose.foundation.horizontalScroll
@@ -197,6 +199,30 @@ fun SettingsScreen(
                     context.startActivity(intent)
                 },
             ) { Text("Настройки уведомлений приложения") }
+            val powerManager = context.getSystemService(PowerManager::class.java)
+            val ignoringBattery = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+            if (!ignoringBattery) {
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
+                        }.onFailure {
+                            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                        }
+                    },
+                ) { Text("Разрешить работу в фоне") }
+                Text(
+                    text = "HONOR: Батарея → Запуск приложений → NetMon: разрешить автозапуск и работу в фоне. " +
+                        "Без этого система может принудительно остановить сервис, и анимация на виджете замрёт.",
+                    color = TextMuted,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
             OutlinedButton(
                 onClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -49,12 +49,14 @@ class MonitorService : Service() {
         controller = (application as NetMonApp).container.controller
         notifications = Notifications(this, (application as NetMonApp).container.config)
         isRunning = true
+        ServiceWatchdog.schedule(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
                 loopJob?.cancel()
+                ServiceWatchdog.cancel(this)
                 ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
