@@ -18,8 +18,8 @@ android {
         applicationId = "ru.netmon.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.5.5"
+        versionCode = 15
+        versionName = "1.5.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
